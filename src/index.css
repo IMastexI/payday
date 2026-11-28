@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: 247 248 251;
+  --surface: 255 255 255;
+  --surface-2: 241 243 248;
+  --line: 226 229 238;
+  --ink: 18 20 28;
+  --muted: 104 109 126;
+  --accent: 139 124 246;
+  --accent-soft: 237 234 254;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: 9 10 14;
+  --surface: 19 21 28;
+  --surface-2: 26 29 38;
+  --line: 38 41 52;
+  --ink: 243 244 248;
+  --muted: 143 148 166;
+  --accent: 155 140 255;
+  --accent-soft: 39 35 63;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    @apply bg-canvas text-ink antialiased;
+    font-family: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui,
+      sans-serif;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply m-0 min-h-dvh bg-canvas;
+    overscroll-behavior-y: none;
+  }
+  button,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+  :where(button, a, [role='button']):focus-visible {
+    outline: 2px solid rgb(var(--accent) / 0.75);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.3);
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  input[type='date'],
+  input[type='time'] {
+    color-scheme: inherit;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--line));
+    border-radius: 999px;
+    border: 3px solid rgb(var(--canvas));
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border border-line bg-surface;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted;
+  }
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-white shadow-[0_8px_24px_-12px_rgb(var(--accent))] hover:brightness-110;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-surface-2 text-ink hover:bg-line/50;
+  }
+  .btn-ghost {
+    @apply btn text-muted hover:bg-surface-2 hover:text-ink;
+  }
+  .btn-danger {
+    @apply btn bg-red-500/10 text-red-500 hover:bg-red-500/20;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted;
+  }
+  .page-enter {
+    animation: page-in 260ms ease-out both;
+  }
+  .modal-enter {
+    animation: modal-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .fade-enter {
+    animation: fade-in 180ms ease-out both;
+  }
+  .safe-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Keep form controls at 16px on phones so Android/iOS do not zoom on focus. */
+@media (max-width: 639px) {
+  .input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

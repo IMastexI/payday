@@ -1,0 +1,27 @@
+// Google's dl.google.com CDN is unreachable on this network. The same Maven
+// artifacts are served by Google's redirector host, so inject it ahead of the
+// default google() repository for every project (including Capacitor's own
+// Gradle projects under node_modules).
+def mirror = 'https://redirector.gvt1.com/edgedl/android/maven2/'
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url mirror }
+        gradlePluginPortal()
+    }
+}
+
+allprojects { project ->
+    buildscript {
+        repositories {
+            maven { url mirror }
+            google()
+            mavenCentral()
+        }
+    }
+    repositories {
+        maven { url mirror }
+        google()
+        mavenCentral()
+    }
+}

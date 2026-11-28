@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Payday</string>
+    <string name="title_activity_main">Payday</string>
+    <string name="package_name">com.payday.app</string>
+    <string name="custom_url_scheme">com.payday.app</string>
+    <string name="widget_description">Your current period earnings, hours and next payday.</string>
+</resources>
