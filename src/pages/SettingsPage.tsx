@@ -174,7 +174,8 @@ export function SettingsPage() {
       : await requestNotificationPermission();
     setPermission(result);
     if (result === 'granted') {
-      updateSettings({ notifications: { ...settings.notifications } });
+      // Re-emit the current settings so the scheduler runs now that we can post.
+      updateSettings({ notifications: { ...useAppStore.getState().settings.notifications } });
     }
   };
 
@@ -450,7 +451,12 @@ export function SettingsPage() {
             <div className="rounded-2xl border border-line bg-surface-2/40 p-3.5">
               <Toggle
                 checked={notifications.shiftReminderEnabled}
-                onChange={(shiftReminderEnabled) => updateNotifications({ shiftReminderEnabled })}
+                onChange={(shiftReminderEnabled) => {
+                  updateNotifications({ shiftReminderEnabled });
+                  if (shiftReminderEnabled && permission !== 'granted' && permission !== 'unsupported') {
+                    void askPermission();
+                  }
+                }}
                 label="Have you updated your shifts?"
                 description="A daily nudge at a time you choose."
               />
@@ -509,7 +515,12 @@ export function SettingsPage() {
             <div className="rounded-2xl border border-line bg-surface-2/40 p-3.5">
               <Toggle
                 checked={notifications.paydayReminderEnabled}
-                onChange={(paydayReminderEnabled) => updateNotifications({ paydayReminderEnabled })}
+                onChange={(paydayReminderEnabled) => {
+                  updateNotifications({ paydayReminderEnabled });
+                  if (paydayReminderEnabled && permission !== 'granted' && permission !== 'unsupported') {
+                    void askPermission();
+                  }
+                }}
                 label="Payday countdown"
                 description="“Payday in 3 days”, “Payday tomorrow”, or a message on the day."
               />
