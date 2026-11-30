@@ -19,8 +19,10 @@ Built with React, TypeScript, Tailwind and Vite. Ships as a Windows desktop app
   shows the next payday and the current period.
 - **Calendar and shift list** — month/week views, per-day totals, templates for
   repeat shifts.
-- **Actual vs estimated** — record what you were really paid and see the
-  difference per period.
+- **Payslip check** — record take-home pay plus optional gross, PAYE and NI.
+  Payday compares the payslip line by line, ranks the shifts that best explain any
+  gap, shows the assumptions behind the estimate and lets you save or copy the
+  summary as evidence. It never claims underpayment on its own.
 - **Savings pots** — create a goal with a target, add or take out money against an
   auditable ledger, set a per-payday contribution and see how many paydays it will
   take. A savings-rate slider suggests what each pay packet could put away.
@@ -36,7 +38,7 @@ Built with React, TypeScript, Tailwind and Vite. Ships as a Windows desktop app
 
 ### Windows
 
-Download `Payday-Setup-1.0.0.exe` (installer) or `Payday-Portable-1.0.0.exe`
+Download `Payday-Setup-1.1.0.exe` (installer) or `Payday-Portable-1.1.0.exe`
 (no install) from the GitHub release. The build is unsigned, so SmartScreen may
 show a warning.
 
@@ -45,8 +47,8 @@ Settings → Data first if you want a portable copy.
 
 ### Android
 
-Download `Payday-Android-1.0.0.apk` and sideload it. The Play-ready bundle is
-`Payday-Android-1.0.0.aab`. Minimum Android 7.0 (API 24), target API 36.
+Download `Payday-Android-1.1.0.apk` and sideload it. The Play-ready bundle is
+`Payday-Android-1.1.0.aab`. Minimum Android 7.0 (API 24), target API 36.
 
 ## Development
 

@@ -78,6 +78,18 @@ await clickText('Log shift');
 await waitText('Log a shift');
 const timeInputs = await page.$$('input[type="time"]');
 if (timeInputs.length < 2) throw new Error('Shift editor time inputs missing');
+// Pin the shift to Saturday so the weekend penalty assertion is date-independent.
+const saturday = await page.evaluate(() => {
+  const today = new Date();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const date = new Date(monday);
+  date.setDate(monday.getDate() + 5);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+});
+const dateInput = await page.$('input[type="date"]');
+if (!dateInput) throw new Error('Shift editor date input missing');
+await setInput('input[type="date"]', saturday);
 await setInput('input[type="time"]', '09:00');
 await page.evaluate(() => {
   const inputs = [...document.querySelectorAll('input[type="time"]')];
@@ -152,6 +164,64 @@ const setByPlaceholder = async (placeholder, value) => {
   await new Promise((resolve) => setTimeout(resolve, 200));
 };
 
+const setByLabel = async (labelText, value) => {
+  const found = await page.evaluate(
+    (needle, next) => {
+      const label = [...document.querySelectorAll('label')].find((element) =>
+        (element.textContent ?? '').includes(needle),
+      );
+      const input = label?.querySelector('input, textarea');
+      if (!input) return false;
+      const setter = Object.getOwnPropertyDescriptor(
+        input instanceof HTMLTextAreaElement
+          ? HTMLTextAreaElement.prototype
+          : HTMLInputElement.prototype,
+        'value',
+      ).set;
+      setter.call(input, next);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    },
+    labelText,
+    value,
+  );
+  if (!found) throw new Error(`Could not find a field labelled "${labelText}"`);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+};
+
+await clickText('Record');
+await waitText('Record actual pay');
+await setByPlaceholder('0.00', '150');
+await setByLabel('Gross (', '168.75');
+await setByLabel('PAYE (', '18.75');
+await setByLabel('NI (', '0');
+await clickText('Save actual pay');
+await waitText('Actual pay saved.');
+await waitText('Payslip check');
+await new Promise((resolve) => setTimeout(resolve, 450));
+const payslipBody = await text();
+if (!payslipBody.includes('Paid below estimate')) {
+  throw new Error('Payslip card should show a below-estimate verdict');
+}
+if (!payslipBody.includes('PAYE may differ')) {
+  throw new Error('Payslip card should rank the PAYE difference');
+}
+await page.screenshot({ path: path.join(OUT, 'pay-payslip.png'), fullPage: true });
+await clickText('View explanation');
+await waitText('Line by line');
+const explainerBody = (await text()).toLowerCase();
+if (!explainerBody.includes('assumptions')) {
+  throw new Error('Payslip explanation should show its assumptions');
+}
+if (!explainerBody.includes('not proof of underpayment')) {
+  throw new Error('Payslip explanation should avoid asserting underpayment');
+}
+await page.screenshot({ path: path.join(OUT, 'pay-payslip-detail.png'), fullPage: true });
+await page.keyboard.press('Escape');
+await new Promise((resolve) => setTimeout(resolve, 300));
+console.log('✓ payslip explainer shows the gap, lines and ranked reasons');
+
 await clickText('Savings');
 await waitText('Savings pots');
 await clickText('New pot');
@@ -207,7 +277,7 @@ console.log('✓ settings rendered');
 
 // Privacy notice + version, required by Google Play.
 if (!settingsBody.includes('Privacy & data')) throw new Error('Privacy section missing');
-if (!settingsBody.includes('Version 1.0.0')) throw new Error('Version label missing');
+if (!settingsBody.includes('Version 1.1.0')) throw new Error('Version label missing');
 await clickText('Notice');
 await waitText('What stays on this device');
 await waitText('Retention and deletion');

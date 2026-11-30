@@ -9,8 +9,8 @@ npm run electron:build
 
 Outputs in `release/`:
 
-- `Payday-Setup-1.0.0.exe` — installer (per-user, choose install folder)
-- `Payday-Portable-1.0.0.exe` — single-file portable build
+- `Payday-Setup-1.1.0.exe` — installer (per-user, choose install folder)
+- `Payday-Portable-1.1.0.exe` — single-file portable build
 - `win-unpacked/Payday.exe` — unpacked app for debugging
 
 Uninstalling the installed app also removes `%APPDATA%\Payday`, including jobs,
@@ -29,12 +29,12 @@ npm run android:apk
 
 That runs the web build, `cap sync android`, then Gradle `assembleRelease`. The result is copied to:
 
-- `release/Payday-Android-1.0.0.apk` — signed release APK
-- `release/Payday-Android-1.0.0-debug.apk` — debug APK (when present)
+- `release/Payday-Android-1.1.0.apk` — signed release APK
+- `release/Payday-Android-1.1.0-debug.apk` — debug APK (when present)
 
 For Google Play, build the app bundle instead with `npm run android:bundle`
 (or `build-apk.bat bundleRelease` from `android/`). It is signed with the same
-key and copied to `release/Payday-Android-1.0.0.aab`, which is the file the
+key and copied to `release/Payday-Android-1.1.0.aab`, which is the file the
 Play Console accepts. See [`STORE.md`](STORE.md) for the listing checklist.
 
 ### Toolchain on this machine
@@ -58,7 +58,7 @@ The release APK is signed with a locally generated key:
 
 Keep both files somewhere safe. Android only accepts updates to an installed app when they are signed with the same key. Both files are ignored by Git.
 
-To install on a phone, copy `Payday-Android-1.0.0.apk` across and allow "Install unknown apps" for the file manager or browser you use to open it.
+To install on a phone, copy `Payday-Android-1.1.0.apk` across and allow "Install unknown apps" for the file manager or browser you use to open it.
 
 ## Optional sync and Google sign-in
 

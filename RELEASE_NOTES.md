@@ -1,61 +1,66 @@
-# Payday v1.0.0
+# Payday v1.1.0
 
-The first stable release: log shifts, see what you should be paid, and put some
-of it aside — all offline, with no account required.
+The payslip check release. Payday already told you *that* your pay differed from
+the estimate; v1.1 helps you see *why* — offline, with no account and no new
+permissions.
 
-## New in v1
+## New: payslip explainer
 
-### Savings pots
-- Create a pot with a target, colour and optional target date.
-- Add or take out money against an auditable ledger; balances are always derived
-  from entries, so they cannot drift.
-- Set a per-payday contribution and see how many paydays remain and the estimated
-  finish date.
-- A savings-rate slider suggests how much of each pay packet could go aside.
-- Dashboard summary card and a dedicated Savings tab.
+- Record take-home pay as before, then optionally add the **gross, PAYE and NI**
+  printed on the payslip.
+- See a verdict, not a chart: paid vs expected, the net gap in pounds and as a
+  percentage, and roughly how many paid hours that gap represents.
+- Compare **line by line** — gross, PAYE, NI and net — with the difference for
+  each line.
+- Get a ranked list of **shifts and lines that could explain the gap**: a missing
+  shift, a break treated differently, an unapplied weekend/night/holiday premium,
+  a different PAYE or NI figure, or a gross mismatch.
+- Reasons are shown as alternatives, never added together, and each one is worded
+  as something to check. The screen states plainly that it is an estimate, not
+  proof of underpayment.
+- A net-pay arithmetic check warns when `gross − PAYE − NI` does not match the net
+  entered.
+- **Copy summary** or **save as evidence** as a plain-text file with the period,
+  expected and actual lines, ranked reasons and assumptions.
+- Older payment records and backups keep working; the new fields are optional.
+- The payments CSV now includes actual gross, PAYE and NI columns.
 
-### Customisable reminders
-- Edit the title and body for shift nudges and payday countdowns.
-- Multiple "days before payday" offsets (on the day, 1 day, 3 days, 1 week, plus
-  custom values).
-- Choose separate reminder times for shifts and payday.
-- Placeholders: `{when}`, `{days}`, `{payday}`, `{date}`, `{earned}`, `{period}`.
-- Live preview and "send test notification".
-- Android schedules a rolling 14-day window as inexact local notifications (no
-  exact-alarm permission).
+## Also included
 
-### Platform and reliability
-- Data survives Windows uninstall; the app requests persistent browser storage.
-- Five-item mobile navigation with Settings in the top bar.
-- Accessible toasts (live region, full-size dismiss/undo targets).
-- Android splash screen wired with icon and post-splash theme.
-- Removed dead Android 15 edge-to-edge calls.
-- Fixed reminder scheduling failures being silently swallowed.
-- Savings pots sync and back up like every other record (backup schema stays
-  backward compatible).
+Everything from v1.0.0: savings pots with an auditable ledger and projections,
+customisable shift/payday reminders with placeholders and test sends, multiple
+jobs, calendar views, UK PAYE/NI or flat-rate estimates, JSON backup/restore, and
+optional Supabase sync.
 
 ## Install
 
-- **Windows:** `Payday-Setup-1.0.0.exe` (installer) or
-  `Payday-Portable-1.0.0.exe`. Unsigned, so SmartScreen may warn.
-- **Android:** `Payday-Android-1.0.0.apk` (sideload). Play bundle:
-  `Payday-Android-1.0.0.aab`. Android 7.0+.
+- **Windows:** `Payday-Setup-1.1.0.exe` (installer) or
+  `Payday-Portable-1.1.0.exe`. Unsigned, so SmartScreen may warn.
+- **Android:** `Payday-Android-1.1.0.apk` (sideload). Play bundle:
+  `Payday-Android-1.1.0.aab`. Android 7.0+.
 
-Data is local-only unless you provide Supabase credentials. Export a JSON backup
-from Settings before uninstalling.
+Data is local-only unless you provide Supabase credentials. Uninstalling the
+Windows app keeps your data; export a JSON backup from Settings before wiping a
+device.
 
 ## Verification
 
-- 86 unit tests pass (`npm test`).
+- 97 unit tests pass (`npm test`), including 11 new payslip-explainer cases for
+  matching, net-only entry, line breakdowns, missing shifts, breaks, premiums,
+  tax differences, overpayments and empty periods.
 - TypeScript project check and production build pass.
-- Puppeteer smoke run covers onboarding, shift logging, calendar, shifts, pay,
-  savings pot creation/funding, settings, privacy notice, responsive overflow at
-  320–768 px, and local data wipe.
-- Packaged Windows build launches.
+- Puppeteer smoke run now records gross/PAYE/NI, asserts the below-estimate
+  verdict and ranked PAYE reason, opens the full explanation, checks the
+  assumptions and disclaimer, and still covers savings, settings, responsive
+  overflow at 320–768 px and local data wipe.
+- Windows and Android artifacts are rebuilt from the tagged source.
 
 ## Known limitations
 
-- Windows build is unsigned (SmartScreen warning) and has no auto-update yet.
-- Reminders on the web only fire while the app is open or minimised; Android uses
-  native local notifications.
+- The explainer compares against Payday's estimate. It does not know your
+  employer's tax code, pension, student loan plan, holiday pay or bonuses, so a
+  gap can be legitimate. Always check the contract and payslip.
+- Windows build is unsigned (SmartScreen warning) and has no auto-update.
+- Web reminders only fire while the app is open or minimised; Android uses native
+  local notifications.
 - Supabase sync and Google sign-in require your own project credentials.

@@ -17,12 +17,15 @@ import {
   periodTotals,
   recentPeriods,
   resolveMainJobId,
+  type PeriodTotals,
 } from '../lib/calc';
 import { paymentsCsv, downloadTextFile } from '../lib/csv';
 import { formatDate, formatDuration, formatMoney, formatShortDate } from '../lib/format';
+import { buildPayslipAnalysis, type PayslipSource } from '../lib/payslip';
 import { useAppStore } from '../store/useAppStore';
 import { JobFilter } from '../components/JobFilter';
 import { ActualPayModal, type ActualPayTarget } from '../components/ActualPayModal';
+import { PayslipCard, PayslipModal } from '../components/PayslipExplainer';
 import { Badge, Button, Card, EmptyState, JobDot } from '../components/ui';
 import { cn } from '../lib/cn';
 
@@ -32,8 +35,16 @@ interface PeriodRow {
   hours: number;
   gross: number;
   net: number;
+  totals: PeriodTotals;
   payment?: PaymentRecord;
   difference: number | null;
+}
+
+interface ExplainedRow {
+  key: string;
+  row: PeriodRow;
+  source: PayslipSource;
+  analysis: ReturnType<typeof buildPayslipAnalysis>;
 }
 
 export function PayPage() {
@@ -46,6 +57,8 @@ export function PayPage() {
   const pushToast = useAppStore((state) => state.pushToast);
 
   const [target, setTarget] = useState<ActualPayTarget | null>(null);
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const [explainOpen, setExplainOpen] = useState(false);
   const today = todayISO();
 
   const activeJobs = jobs.filter((job) => !job.archived);
@@ -92,6 +105,7 @@ export function PayPage() {
           hours: totals.hours,
           gross: totals.gross,
           net: totals.net,
+          totals,
           payment,
           difference: payment ? payment.actualAmount - totals.net : null,
         };
@@ -99,6 +113,35 @@ export function PayPage() {
       return { job, rows };
     });
   }, [scopeJobs, payData, payments, today, settings, mainJobId]);
+
+  const explainedRows = useMemo<ExplainedRow[]>(() => {
+    const list: ExplainedRow[] = [];
+    for (const { job, rows } of rowsByJob) {
+      const result = payData.byJob.get(job.id);
+      for (const row of rows) {
+        if (!row.payment) continue;
+        const source: PayslipSource = {
+          job,
+          period: row.period,
+          totals: row.totals,
+          payment: row.payment,
+          shifts,
+          result,
+          settings,
+        };
+        list.push({
+          key: row.payment.id,
+          row,
+          source,
+          analysis: buildPayslipAnalysis(source),
+        });
+      }
+    }
+    return list.sort((a, b) => b.row.period.payday.localeCompare(a.row.period.payday));
+  }, [rowsByJob, payData, shifts, settings]);
+
+  const focus =
+    explainedRows.find((item) => item.key === focusKey) ?? explainedRows[0] ?? null;
 
   const recorded = useMemo(() => {
     let actual = 0;
@@ -165,9 +208,17 @@ export function PayPage() {
       job: row.job,
       period: row.period,
       gross: row.gross,
+      tax: row.totals.incomeTax,
+      nationalInsurance: row.totals.nationalInsurance,
       net: row.net,
       payment: row.payment,
     });
+  };
+
+  const openExplanation = (row: PeriodRow) => {
+    if (!row.payment) return;
+    setFocusKey(row.payment.id);
+    setExplainOpen(true);
   };
 
   const currency = scopeJobs[0]?.currency ?? settings.currency;
@@ -270,6 +321,39 @@ export function PayPage() {
           </div>
         </Card>
       </div>
+
+      {focus ? (
+        <div className="mt-6 space-y-2">
+          {explainedRows.length > 1 ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <label htmlFor="payslip-period" className="text-[11px] text-muted">
+                Recorded period
+              </label>
+              <select
+                id="payslip-period"
+                value={focus.key}
+                onChange={(event) => setFocusKey(event.target.value)}
+                className="input h-9 w-auto max-w-[18rem] py-0 text-xs"
+              >
+                {explainedRows.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.source.job.name} · {formatDate(item.row.period.payday, 'd MMM')}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+          <PayslipCard
+            source={focus.source}
+            analysis={focus.analysis}
+            onOpen={() => setExplainOpen(true)}
+            onEdit={() => {
+              setExplainOpen(false);
+              openPayment(focus.row);
+            }}
+          />
+        </div>
+      ) : null}
 
       <div className="mt-6 space-y-4">
         {scopeJobs.length === 0 ? (
@@ -392,13 +476,24 @@ export function PayPage() {
                               )}
                             </td>
                             <td className="px-5 py-3 text-right">
-                              <button
-                                type="button"
-                                onClick={() => openPayment(row)}
-                                className="rounded-lg px-2 py-1 text-[11px] font-semibold text-accent transition hover:bg-accent/10"
-                              >
-                                {row.payment ? 'Edit' : 'Record'}
-                              </button>
+                              <div className="flex items-center justify-end gap-1">
+                                {row.payment ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => openExplanation(row)}
+                                    className="rounded-lg px-2 py-1 text-[11px] font-semibold text-accent transition hover:bg-accent/10"
+                                  >
+                                    Explain
+                                  </button>
+                                ) : null}
+                                <button
+                                  type="button"
+                                  onClick={() => openPayment(row)}
+                                  className="rounded-lg px-2 py-1 text-[11px] font-semibold text-accent transition hover:bg-accent/10"
+                                >
+                                  {row.payment ? 'Edit' : 'Record'}
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -447,17 +542,28 @@ export function PayPage() {
                             </div>
                           </div>
                         </div>
-                        <div className="mt-2 flex items-center justify-between gap-2">
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[10px] text-muted">
                             Paid {formatDate(row.period.payday, 'd MMM')}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => openPayment(row)}
-                            className="rounded-lg bg-accent/10 px-2.5 py-1.5 text-[11px] font-semibold text-accent transition active:scale-95"
-                          >
-                            {row.payment ? 'Edit actual pay' : 'Record actual pay'}
-                          </button>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {row.payment ? (
+                              <button
+                                type="button"
+                                onClick={() => openExplanation(row)}
+                                className="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-accent transition active:scale-95"
+                              >
+                                Explain
+                              </button>
+                            ) : null}
+                            <button
+                              type="button"
+                              onClick={() => openPayment(row)}
+                              className="rounded-lg bg-accent/10 px-2.5 py-1.5 text-[11px] font-semibold text-accent transition active:scale-95"
+                            >
+                              {row.payment ? 'Edit actual pay' : 'Record actual pay'}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );
@@ -475,6 +581,17 @@ export function PayPage() {
       </div>
 
       <ActualPayModal target={target} onClose={() => setTarget(null)} />
+      <PayslipModal
+        open={explainOpen && Boolean(focus)}
+        source={focus?.source ?? null}
+        analysis={focus?.analysis ?? null}
+        onClose={() => setExplainOpen(false)}
+        onEdit={() => {
+          setExplainOpen(false);
+          if (focus) openPayment(focus.row);
+        }}
+        onToast={(message) => pushToast({ message })}
+      />
     </div>
   );
 }

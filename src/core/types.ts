@@ -237,6 +237,12 @@ export interface PaymentRecord {
   periodEnd: ISODate;
   payday: ISODate;
   actualAmount: number;
+  /** Optional payslip gross, used by the payslip explainer. */
+  actualGross?: number;
+  /** Optional PAYE from the payslip. */
+  actualTax?: number;
+  /** Optional employee National Insurance from the payslip. */
+  actualNi?: number;
   notes?: string;
   updatedAt: string;
 }

@@ -76,7 +76,20 @@ export function paymentsCsv(
 ): string {
   const jobById = new Map(jobs.map((job) => [job.id, job]));
   const rows: unknown[][] = [
-    ['Payday', 'Job', 'Period start', 'Period end', 'Calculated gross', 'Calculated net', 'Actual pay', 'Difference', 'Notes'],
+    [
+      'Payday',
+      'Job',
+      'Period start',
+      'Period end',
+      'Calculated gross',
+      'Calculated net',
+      'Actual gross',
+      'Actual PAYE',
+      'Actual NI',
+      'Actual net',
+      'Difference',
+      'Notes',
+    ],
   ];
   for (const payment of [...payments].sort((a, b) => b.payday.localeCompare(a.payday))) {
     const calc = calculated.get(payment.id);
@@ -88,6 +101,9 @@ export function paymentsCsv(
       payment.periodEnd,
       calc ? calc.gross.toFixed(2) : '',
       calc ? calc.net.toFixed(2) : '',
+      payment.actualGross === undefined ? '' : payment.actualGross.toFixed(2),
+      payment.actualTax === undefined ? '' : payment.actualTax.toFixed(2),
+      payment.actualNi === undefined ? '' : payment.actualNi.toFixed(2),
       payment.actualAmount.toFixed(2),
       difference === null ? '' : difference.toFixed(2),
       payment.notes ?? '',

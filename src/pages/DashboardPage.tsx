@@ -367,6 +367,8 @@ export function DashboardPage() {
                       job: overview.lastPaid!.job,
                       period: overview.lastPaid!.period,
                       gross: overview.lastPaid!.totals.gross,
+                      tax: overview.lastPaid!.totals.incomeTax,
+                      nationalInsurance: overview.lastPaid!.totals.nationalInsurance,
                       net: overview.lastPaid!.totals.net,
                       payment: overview.lastPaid!.payment,
                     })

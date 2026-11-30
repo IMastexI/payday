@@ -1,7 +1,7 @@
 {
   "name": "payday",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Offline-first shift and pay tracker for desktop and Android",
   "author": "Payday",
   "license": "MIT",

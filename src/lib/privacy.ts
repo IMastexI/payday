@@ -7,7 +7,7 @@
 export const PRIVACY_URL = (import.meta.env.VITE_PRIVACY_URL ?? '').trim();
 export const PRIVACY_CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT ?? '').trim();
 export const PRIVACY_UPDATED = '28 November 2026';
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 export interface PolicySection {
   title: string;

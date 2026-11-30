@@ -7,8 +7,8 @@ in-app account deletion and an in-app privacy notice.
 ## Build
 
 ```bash
-npm run android:bundle   # release\Payday-Android-1.0.0.aab  (upload this)
-npm run android:apk      # release\Payday-Android-1.0.0.apk  (sideload/testing)
+npm run android:bundle   # release\Payday-Android-1.1.0.aab  (upload this)
+npm run android:apk      # release\Payday-Android-1.1.0.apk  (sideload/testing)
 ```
 
 The bundle is signed with `android/payday-release.keystore`. Keep that file and
